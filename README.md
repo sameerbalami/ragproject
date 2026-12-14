@@ -81,15 +81,13 @@ Stretch item: **(a) evaluation script** (`eval.py`).
 
 ## Decision log
 
-<!-- Write this section yourself, in your own words. -->
+**Decision 1:** I split the documents by headings because a fixed size can split the text in the middle, and then the pieces do not make any sense on their own.
 
-**Decision 1:** _To be written._
+**Decision 2:** I did not use a vector database because we have a small number of chunks (only 100), which can easily be handled by NumPy (searching all of them takes about 1 millisecond), and a vector database needs more code.
 
-**Decision 2:** _To be written._
+**Decision 3:** The LLM decides if a question can be answered, because the search only finds the chunks with the highest similarity scores. The LLM then reads them and looks for exactly what the question asks for. If it finds it, it gives an answer; if not, it says the question cannot be answered. (For example, for the Aravah 2 tent price, the top chunk was about that tent and had a high score, 0.885, but it had no price in it.)
 
-**Decision 3:** _To be written._
-
-**What did not work:** _To be written._
+**What did not work:** At first, I took the top 5 most similar chunks, and the zipper question did not work because the answer was in Hebrew, and the search preferred English chunks for an English question, so all 5 chunks were English. I fixed it by taking the 3 most similar chunks from English and the 3 most similar from Hebrew.
 
 ## Limitations
 
@@ -100,7 +98,3 @@ Stretch item: **(a) evaluation script** (`eval.py`).
 - **Depends on one external API.** If Groq is down or rate-limited, `/ask` returns HTTP 502. A fallback model (another free API or local Ollama) would make it more reliable.
 - **No conversation memory.** Each question is answered on its own; follow-up questions like "and for express?" are not understood.
 - **Embeddings are rebuilt at every start-up** (about 10 seconds). For many documents they should be saved to disk.
-
-## Time spent
-
-_To be written._
